@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="智帳" />
+  <meta name="theme-color" content="#0A0A0B" />
+  <title>智帳</title>
+
+  <!-- Tailwind CSS & React 18 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0A0A0B;
+      --card-charcoal: #161618;
+      --surface-elevated: #1E1E22;
+      --border-subtle: #2A2A2E;
+      --accent-orange: #FF6B00;
+      --accent-amber: #FF9E44;
+      --alert-red: #FF3B30;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: #F4F4F6;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang HK", sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .privacy-blur {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+
+    .privacy-clear {
+      filter: blur(0px);
+      transition: filter 0.2s ease;
+    }
+
+    .tactile-btn {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .tactile-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Payday Telemetry Runway Pulse */
+    @keyframes orangePulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 107, 0, 0.45), 0 0 18px rgba(255, 107, 0, 0.2); }
+      50% { box-shadow: 0 0 16px rgba(255, 158, 68, 0.85), 0 0 28px rgba(255, 107, 0, 0.45); }
+    }
+
+    @keyframes redPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 59, 48, 0.55), 0 0 18px rgba(255, 59, 48, 0.25); }
+      50% { box-shadow: 0 0 16px rgba(255, 59, 48, 0.95), 0 0 28px rgba(255, 59, 48, 0.55); }
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(320%); }
+    }
+
+    .runway-glow-ok { animation: orangePulse 2.8s infinite ease-in-out; }
+    .runway-glow-alert { animation: redPulse 1.3s infinite ease-in-out; }
+    .runway-scan { animation: scanSweep 2.6s infinite linear; }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: #2A2A2E;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FF6B00;
+      border: 2px solid #0A0A0B;
+      box-shadow: 0 0 10px rgba(255, 107, 0, 0.85);
+      margin-top: -6.5px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+
+    .floating-bar-offset {
+      bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    /* Floating iPhone Frosted Glass Slide Bar */
+    .ios-slide-bar {
+      background: rgba(22, 22, 24, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .ios-active-pill {
+      background: linear-gradient(135deg, #FF7D1F 0%, #FF6B00 100%);
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+  </style>
+
+  <!-- Dynamic 180x180 Wireframe Globe App Icon Generator -->
+  <script>
+    (function generateGlobeTouchIcon() {
+      try {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#0A0A0B';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = 'rgba(255, 107, 0, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(8, 8, size - 16, size - 16);
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const r = 56;
+
+        ctx.strokeStyle = '#FF6B00';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy);
+        ctx.lineTo(cx + r, cy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx, cy + r);
+        ctx.stroke();
+
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - r * 0.54, r * 0.88, r * 0.22, 0, 0, Math.PI);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + r * 0.54, r * 0.88, r * 0.22, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r * 0.48, r, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.sizes = '180x180';
+        appleLink.href = dataUrl;
+        document.head.appendChild(appleLink);
+
+        const favLink = document.createElement('link');
+        favLink.rel = 'icon';
+        favLink.type = 'image/png';
+        favLink.href = dataUrl;
+        document.head.appendChild(favLink);
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+    // =========================================================================
+    // CONSTANTS & CLEAN-SLATE STATE (100% LOCAL STORAGE, ALL VALUES START AT 0)
+    // =========================================================================
+    const STORAGE_KEY = 'zhizhang_v1_state';
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'food', name: '餐飲', color: '#FF6B00', limit: 0 },
+      { id: 'transport', name: '交通', color: '#10B981', limit: 0 },
+      { id: 'shopping', name: '購物', color: '#3B82F6', limit: 0 },
+      { id: 'entertainment', name: '娛樂', color: '#A855F7', limit: 0 },
+      { id: 'daily', name: '日用', color: '#FF9E44', limit: 0 },
+      { id: 'other', name: '其他', color: '#71717A', limit: 0 }
+    ];
+
+    const createInitialState = () => ({
+      cash: 0,
+      cashBudget: 0,
+      octopus: 0,
+      octopusBudget: 0,
+      targetSavings: 0,
+      paydayDate: '',
+      paydayLabel: '出糧日',
+      categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
+      transactions: [],
+      plans: [],
+      soundEnabled: true,
+      hapticsEnabled: true,
+      privacyMode: false,
+      geminiApiKey: '',
+      lastReportDate: null,
+      reports: [],
+      chatHistory: [
+        {
+          role: 'assistant',
+          text: '歡迎使用「智帳」AI 財務顧問。我會實時分析你嘅現金、八達通、目標儲蓄、消費計畫同收支紀錄。你可以直接用廣東話問我預算空間或消費建議，亦可以一鍵生成 7 日財務週報。'
+        }
+      ]
+    });
+
+    const TABS = [
+      { idx: 0, label: '預算' },
+      { idx: 1, label: '支出' },
+      { idx: 2, label: '主頁' },
+      { idx: 3, label: '規劃' },
+      { idx: 4, label: 'AI助手' }
+    ];
+
+    // =========================================================================
+    // AUDIO & HAPTIC FEEDBACK ENGINES
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      ensureCtx() {
+        if (!this.ctx && typeof window !== 'undefined') {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      play(kind = 'tick') {
+        if (!this.enabled) return;
+        try {
+          this.ensureCtx();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          if (kind === 'tick') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(760, now);
+            osc.frequency.exponentialRampToValueAtTime(340, now + 0.03);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+            osc.start(now);
+            osc.stop(now + 0.035);
+          } else if (kind === 'toggle') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.048);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.052);
+            osc.start(now);
+            osc.stop(now + 0.055);
+          } else if (kind === 'chime') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, now);
+            osc.frequency.setValueAtTime(880, now + 0.065);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } else if (kind === 'alert') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.linearRampToValueAtTime(145, now + 0.14);
+            gain.gain.setValueAtTime(0.065, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          }
+        } catch (_) {}
+      }
+    };
+
+    const Haptics = {
+      enabled: true,
+      iosSwitchLabel: null,
+      fire(mode = 'light') {
+        if (!this.enabled) return;
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            if (mode === 'confirm') navigator.vibrate([12, 18, 10]);
+            else if (mode === 'alert') navigator.vibrate([22, 24, 22]);
+            else navigator.vibrate(10);
+          }
+          if (this.iosSwitchLabel) {
+            this.iosSwitchLabel.click();
+          }
+        } catch (_) {}
+      }
+    };
+
+    const feedback = (sound = 'tick', haptic = 'light') => {
+      SoundFX.play(sound);
+      Haptics.fire(haptic);
+    };
+
+    // =========================================================================
+    // DATE & NUMBER UTILITIES
+    // =========================================================================
+    const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+
+    const toISO = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const getTodayISO = () => toISO(new Date());
+
+    const addDaysISO = (iso, offset) => {
+      const d = new Date(iso + 'T00:00:00');
+      d.setDate(d.getDate() + offset);
+      return toISO(d);
+    };
+
+    const formatHeaderDate = (d) => {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const dayZh = WEEKDAYS_ZH[d.getDay()];
+      return `${dd}/${mm}/${yyyy} (${dayZh})`;
+    };
+
+    const formatShortDate = (iso) => {
+      if (!iso || !iso.includes('-')) return '-';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    };
+
+    const daysDiff = (isoA, isoB) => {
+      if (!isoA || !isoB) return 0;
+      const a = new Date(isoA + 'T00:00:00');
+      const b = new Date(isoB + 'T00:00:00');
+      const diff = Math.ceil((b - a) / 86400000);
+      return Number.isFinite(diff) ? diff : 0;
+    };
+
+    const safeNum = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const fmtMoney = (v) => {
+      const n = safeNum(v);
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(n);
+      const str = abs % 1 === 0 ? abs.toFixed(0) : abs.toFixed(1);
+      return `${sign}$${str}`;
+    };
+
+    // =========================================================================
+    // OFFLINE CANTONESE NATURAL LANGUAGE PARSER
+    // =========================================================================
+    function parseCantoneseEntry(raw, categories) {
+      const text = (raw || '').trim();
+      if (!text) return null;
+
+      let amount = 0;
+      const sumMatch = text.match(/(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)/);
+      if (sumMatch) {
+        amount = parseFloat(sumMatch[1]) + parseFloat(sumMatch[2]);
+      } else {
+        const numMatch = text.match(/(\d+(?:\.\d+)?)/);
+        if (numMatch) amount = parseFloat(numMatch[1]);
+      }
+
+      const isIncome = /(存入|入帳|出糧|人工|兼職|補習|津貼|收入|收款|轉帳|獎金|利是)/.test(text);
+      const isOctopus = /(八達通|搭車|巴士|地鐵|港鐵|mtr|輕鐵|小巴|渡輪|船|車費|交通)/i.test(text);
+
+      let note = text
+        .replace(/(\d+(?:\.\d+)?(?:\s*\+\s*\d+(?:\.\d+)?)?)\s*(蚊|元|\$|塊)?/g, '')
+        .replace(/(八達通|現金|存入)/g, '')
+        .trim();
+      if (!note) note = isIncome ? '存入' : isOctopus ? '車費' : '日常支出';
+
+      let categoryId = categories[0]?.id || 'other';
+      if (isIncome) {
+        categoryId = 'income';
+      } else if (isOctopus) {
+        categoryId = categories.find(c => c.id === 'transport' || c.name.includes('交通'))?.id || categoryId;
+      } else if (/(食|飯|餐|麵|粉|茶|啡|飲|奶|麵包|小食|聚會|聚餐|外賣|拉麵|壽司)/.test(text)) {
+        categoryId = categories.find(c => c.id === 'food' || c.name.includes('餐'))?.id || categoryId;
+      } else if (/(買|衫|鞋|數碼|網購|禮物|裝備|書)/.test(text)) {
+        categoryId = categories.find(c => c.id === 'shopping' || c.name.includes('購'))?.id || categoryId;
+      } else if (/(戲|波|遊戲|唱K|出遊|娛樂|展覽)/.test(text)) {
+        categoryId = categories.find(c => c.id === 'entertainment' || c.name.includes('娛'))?.id || categoryId;
+      } else if (/(超市|日用|買餸|藥|紙巾|文具|雜貨|洗頭水)/.test(text)) {
+        categoryId = categories.find(c => c.id === 'daily' || c.name.includes('日用'))?.id || categoryId;
+      } else {
+        const direct = categories.find(c => text.includes(c.name));
+        categoryId = direct ? direct.id : (categories.find(c => c.id === 'other')?.id || categoryId);
+      }
+
+      return {
+        type: isIncome ? 'income' : 'expense',
+        account: isOctopus ? 'octopus' : 'cash',
+        amount: Number.isFinite(amount) ? Number(amount.toFixed(1)) : 0,
+        note,
+        categoryId
+      };
+    }
+
+    // =========================================================================
+    // OPTIONAL GEMINI 2.5 FLASH CALLER (ONLY IF USER SETS LOCAL API KEY)
+    // =========================================================================
+    async function callGemini25Flash({ apiKey, systemInstruction, userPrompt }) {
+      const key = (apiKey || '').trim();
+      if (!key) return null;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ parts: [{ text: userPrompt }] }]
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // REUSABLE UI PRIMITIVES
+    // =========================================================================
+    function WireframeGlobeIcon({ className = 'w-5 h-5' }) {
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="12" cy="12" r="9.25" stroke="#FF6B00" strokeWidth="1.75" />
+          <ellipse cx="12" cy="12" rx="4.4" ry="9.25" stroke="#FF6B00" strokeWidth="1.45" />
+          <line x1="2.8" y1="12" x2="21.2" y2="12" stroke="#FF6B00" strokeWidth="1.45" strokeLinecap="round" />
+          <path d="M4.2 7.6 C7 9.1, 17 9.1, 19.8 7.6" stroke="#FF6B00" strokeWidth="1.35" strokeLinecap="round" />
+          <path d="M4.2 16.4 C7 14.9, 17 14.9, 19.8 16.4" stroke="#FF6B00" strokeWidth="1.35" strokeLinecap="round" />
+        </svg>
+      );
+    }
+
+    function IOSToggle({ checked, onChange, label }) {
+      return (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-label={label}
+          onClick={() => onChange(!checked)}
+          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 ${
+            checked ? 'bg-[#FF6B00]' : 'bg-[#2A2A2E]'
+          }`}
+        >
+          <span
+            className={`inline-block h-[22px] w-[22px] transform rounded-full bg-white shadow-md transition-transform duration-200 ${
+              checked ? 'translate-x-[23px]' : 'translate-x-[3px]'
+            }`}
+          />
+        </button>
+      );
+    }
+
+    // =========================================================================
+    // ROOT APP COMPONENT
+    // =========================================================================
+    function App() {
+      const [state, setState] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return { ...createInitialState(), ...parsed };
+          }
+        } catch (_) {}
+        return createInitialState();
+      });
+
+      const [activeTab, setActiveTab] = useState(2); // Centered on 主頁
+      const [showSettings, setShowSettings] = useState(false);
+      const [toast, setToast] = useState(null);
+      const [headerDate, setHeaderDate] = useState(() => formatHeaderDate(new Date()));
+
+      const iosLabelRef = useRef(null);
+      const iosInputRef = useRef(null);
+      const swipeRef = useRef({ active: false, x: 0, y: 0, t: 0 });
+      const autoReportCheckedRef = useRef(false);
+
+      // Attach iOS Safari 18+ switch attribute for native Taptic feedback
+      useEffect(() => {
+        if (iosInputRef.current) {
+          iosInputRef.current.setAttribute('switch', '');
+        }
+        Haptics.iosSwitchLabel = iosLabelRef.current;
+      }, []);
+
+      // Persist state to localStorage & sync feedback toggles
+      useEffect(() => {
+        SoundFX.enabled = Boolean(state.soundEnabled);
+        Haptics.enabled = Boolean(state.hapticsEnabled);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }, [state]);
+
+      // Refresh live date every minute
+      useEffect(() => {
+        const timer = setInterval(() => setHeaderDate(formatHeaderDate(new Date())), 60000);
+        return () => clearInterval(timer);
+      }, []);
+
+      const showToast = useCallback((msg, tone = 'orange') => {
+        setToast({ msg, tone });
+        setTimeout(() => setToast(null), 2100);
+      }, []);
+
+      const switchTab = useCallback((nextIdx) => {
+        if (nextIdx < 0 || nextIdx >= TABS.length) return;
+        setActiveTab(prev => {
+          if (prev !== nextIdx) feedback('tick', 'light');
+          return nextIdx;
+        });
+      }, []);
+
+      // =======================================================================
+      // 3-TIER WATERFALL ENGINE (TARGET SAVINGS STRICTLY PROTECTED)
+      // =======================================================================
+      const metrics = useMemo(() => {
+        const today = getTodayISO();
+        const monthPrefix = today.slice(0, 7);
+
+        const upcomingPlans = (state.plans || [])
+          .filter(p => p.date >= today)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const lockedPlansTotal = Number(
+          upcomingPlans.reduce((sum, p) => sum + safeNum(p.amount), 0).toFixed(1)
+        );
+
+        const cash = safeNum(state.cash);
+        const octopus = safeNum(state.octopus);
+        const targetSavings = safeNum(state.targetSavings);
+
+        const freeAvailable = Number((cash - targetSavings - lockedPlansTotal).toFixed(1));
+        const isDeficit = freeAvailable < 0;
+
+        const hasValidPayday = Boolean(state.paydayDate && state.paydayDate >= today);
+        const daysToPayday = hasValidPayday ? Math.max(1, daysDiff(today, state.paydayDate)) : null;
+
+        let safeDailyLimit = 0;
+        if (!isDeficit && freeAvailable > 0) {
+          if (daysToPayday) {
+            safeDailyLimit = freeAvailable / daysToPayday;
+          } else {
+            const now = new Date();
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            const remainDays = Math.max(1, lastDay - now.getDate() + 1);
+            safeDailyLimit = freeAvailable / remainDays;
+          }
+        }
+
+        const sevenDaysAgo = addDaysISO(today, -6);
+        const recent7Expenses = (state.transactions || []).filter(
+          t => t.type === 'expense' && t.date >= sevenDaysAgo
+        );
+        const recent7Total = Number(
+          recent7Expenses.reduce((s, t) => s + safeNum(t.amount), 0).toFixed(1)
+        );
+
+        const monthExpenses = (state.transactions || []).filter(
+          t => t.type === 'expense' && t.date.startsWith(monthPrefix)
+        );
+        const monthCashSpent = Number(
+          monthExpenses.filter(t => t.account === 'cash').reduce((s, t) => s + safeNum(t.amount), 0).toFixed(1)
+        );
+        const monthOctopusSpent = Number(
+          monthExpenses.filter(t => t.account === 'octopus').reduce((s, t) => s + safeNum(t.amount), 0).toFixed(1)
+        );
+
+        return {
+          today,
+          monthPrefix,
+          upcomingPlans,
+          lockedPlansTotal,
+          cash,
+          octopus,
+          targetSavings,
+          freeAvailable,
+          isDeficit,
+          hasValidPayday,
+          daysToPayday,
+          safeDailyLimit: Number(safeDailyLimit.toFixed(1)),
+          recent7Total,
+          avgDailyBurn7: Number((recent7Total / 7).toFixed(1)),
+          monthCashSpent,
+          monthOctopusSpent
+        };
+      }, [state]);
+
+      // =======================================================================
+      // STRICT ANTI-ACCIDENTAL PAGE SWIPE (>120px, |dx|/|dy|>2.6, <500ms)
+      // =======================================================================
+      const onPageTouchStart = (e) => {
+        if (e.touches.length !== 1) {
+          swipeRef.current.active = false;
+          return;
+        }
+        if (e.target.closest('input, textarea, select, button, [data-no-swipe="true"]')) {
+          swipeRef.current.active = false;
+          return;
+        }
+        const t = e.touches[0];
+        swipeRef.current = { active: true, x: t.clientX, y: t.clientY, t: Date.now() };
+      };
+
+      const onPageTouchEnd = (e) => {
+        if (!swipeRef.current.active) return;
+        swipeRef.current.active = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - swipeRef.current.x;
+        const dy = t.clientY - swipeRef.current.y;
+        const dt = Date.now() - swipeRef.current.t;
+
+        if (Math.abs(dx) > 120 && Math.abs(dx) / Math.max(1, Math.abs(dy)) > 2.6 && dt < 500) {
+          if (dx < 0 && activeTab < TABS.length - 1) switchTab(activeTab + 1);
+          else if (dx > 0 && activeTab > 0) switchTab(activeTab - 1);
+        }
+      };
+
+      // =======================================================================
+      // TRANSACTIONS (NEVER TOUCHES TARGET SAVINGS)
+      // =======================================================================
+      const addTransaction = ({ type = 'expense', account = 'cash', amount, note, categoryId }) => {
+        const val = Math.max(0, safeNum(amount));
+        if (val <= 0) {
+          feedback('alert', 'alert');
+          showToast('請輸入有效金額', 'red');
+          return;
+        }
+
+        const tx = {
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type,
+          account,
+          date: getTodayISO(),
+          amount: Number(val.toFixed(1)),
+          note: (note || '').trim() || (type === 'income' ? '存入' : '支出'),
+          categoryId: type === 'income' ? 'income' : (categoryId || state.categories[0]?.id || 'other')
+        };
+
+        const willDeficit = type === 'expense' && account === 'cash' && (metrics.freeAvailable - val) < 0;
+
+        setState(prev => {
+          const nextCash = account === 'cash'
+            ? Number((type === 'income' ? safeNum(prev.cash) + val : safeNum(prev.cash) - val).toFixed(1))
+            : safeNum(prev.cash);
+          const nextOct = account === 'octopus'
+            ? Number((type === 'income' ? safeNum(prev.octopus) + val : safeNum(prev.octopus) - val).toFixed(1))
+            : safeNum(prev.octopus);
+
+          return {
+            ...prev,
+            cash: nextCash,
+            octopus: nextOct,
+            transactions: [tx, ...prev.transactions]
+          };
+        });
+
+        if (willDeficit) {
+          feedback('alert', 'alert');
+          showToast(`-${fmtMoney(val)} · 自由可用透支`, 'red');
+        } else {
+          feedback('chime', 'confirm');
+          showToast(
+            `${type === 'income' ? '+' : '-'}${fmtMoney(val)} · ${account === 'cash' ? '現金' : '八達通'}`,
+            type === 'income' ? 'green' : 'orange'
+          );
+        }
+      };
+
+      const deleteTransaction = (txId) => {
+        feedback('tick', 'light');
+        setState(prev => {
+          const target = prev.transactions.find(t => t.id === txId);
+          if (!target) return prev;
+          const nextCash = target.account === 'cash'
+            ? Number((target.type === 'income' ? safeNum(prev.cash) - target.amount : safeNum(prev.cash) + target.amount).toFixed(1))
+            : safeNum(prev.cash);
+          const nextOct = target.account === 'octopus'
+            ? Number((target.type === 'income' ? safeNum(prev.octopus) - target.amount : safeNum(prev.octopus) + target.amount).toFixed(1))
+            : safeNum(prev.octopus);
+
+          return {
+            ...prev,
+            cash: nextCash,
+            octopus: nextOct,
+            transactions: prev.transactions.filter(t => t.id !== txId)
+          };
+        });
+        showToast('已刪除並還原餘額', 'orange');
+      };
+
+      // =======================================================================
+      // 7-DAY WEEKLY FINANCIAL REPORT (AUTO + 1-TAP MANUAL)
+      // =======================================================================
+      const generateWeeklyReport = useCallback(async (isAuto = false) => {
+        if (!isAuto) feedback('chime', 'confirm');
+        const today = getTodayISO();
+        const startISO = addDaysISO(today, -6);
+
+        const recent7 = state.transactions.filter(t => t.type === 'expense' && t.date >= startISO);
+        const total7 = recent7.reduce((s, t) => s + safeNum(t.amount), 0);
+        const cash7 = recent7.filter(t => t.account === 'cash').reduce((s, t) => s + safeNum(t.amount), 0);
+        const oct7 = recent7.filter(t => t.account === 'octopus').reduce((s, t) => s + safeNum(t.amount), 0);
+        const dailyAvg = total7 / 7;
+
+        const catStats = state.categories
+          .map(c => {
+            const monthSum = state.transactions
+              .filter(t => t.type === 'expense' && t.categoryId === c.id && t.date.startsWith(metrics.monthPrefix))
+              .reduce((s, t) => s + safeNum(t.amount), 0);
+            const pct = c.limit > 0 ? Math.round((monthSum / c.limit) * 100) : null;
+            return { ...c, monthSum: Number(monthSum.toFixed(1)), pct };
+          })
+          .sort((a, b) => b.monthSum - a.monthSum);
+
+        const topCat = catStats[0];
+        const warningCats = catStats.filter(c => c.pct !== null && c.pct >= 80);
+        const cashRatio = total7 > 0 ? Math.round((cash7 / total7) * 100) : 0;
+        const octRatio = total7 > 0 ? 100 - cashRatio : 0;
+
+        let aiBody = null;
+        if (!isAuto && state.geminiApiKey.trim()) {
+          const compactData = JSON.stringify({
+            cash: state.cash,
+            octopus: state.octopus,
+            targetSavings: state.targetSavings,
+            lockedPlansTotal: metrics.lockedPlansTotal,
+            freeAvailable: metrics.freeAvailable,
+            safeDailyLimit: metrics.safeDailyLimit,
+            daysToPayday: metrics.daysToPayday,
+            last7Days: { total: Number(total7.toFixed(1)), cash: Number(cash7.toFixed(1)), octopus: Number(oct7.toFixed(1)), dailyAvg: Number(dailyAvg.toFixed(1)) },
+            categories: catStats.map(c => ({ name: c.name, spent: c.monthSum, limit: c.limit }))
+          });
+
+          aiBody = await callGemini25Flash({
+            apiKey: state.geminiApiKey,
+            systemInstruction: '你是專業、理性、重視防超支紀律的香港廣東話私人理財顧問。請撰寫一份詳盡、具體、有理有據的 7 日財務週報總結（約 180-250 字），涵蓋消費結構、現金與八達通比例、三級瀑布防超支紀律評估及下週具體微調方案。切勿提及任何人名，不要使用 Markdown 標題符號。',
+            userPrompt: `根據以下實時財務摘要撰寫 7 日財務週報：\n${compactData}`
+          });
+        }
+
+        const localSummary =
+          total7 === 0 && state.cash === 0 && state.octopus === 0
+            ? '【起步建檔週報】目前現金、八達通及過去 7 日支出均為 $0。建議先於「主頁」點按現金與八達通輸入現有餘額，再於「預算」鎖定目標儲蓄與各分類上限，並於「規劃」日曆標記下次出糧日及已知消費計畫，即可正式啟動防超支預警與每日安全上限精算。'
+            : metrics.isDeficit
+            ? `【赤字警戒週報】過去 7 日總支出 ${fmtMoney(total7)}（現金 ${fmtMoney(cash7)} 佔 ${cashRatio}%；八達通 ${fmtMoney(oct7)} 佔 ${octRatio}%），日均消耗 ${fmtMoney(dailyAvg)}。在嚴格守住目標儲蓄 ${fmtMoney(state.targetSavings)} 與已鎖定消費計畫 ${fmtMoney(metrics.lockedPlansTotal)} 的前提下，自由可用餘額已錄得 ${fmtMoney(metrics.freeAvailable)} 赤字，今日安全上限鎖死為 $0。必須立即暫停非必要開支，或進入「規劃」主動壓縮未來部分計畫以填平負數。`
+            : `【7日財務覆盤週報】過去 7 日總開支 ${fmtMoney(total7)}（現金 ${fmtMoney(cash7)} 佔 ${cashRatio}%；八達通 ${fmtMoney(oct7)} 佔 ${octRatio}%），日均消耗 ${fmtMoney(dailyAvg)}。扣除優先鎖定的目標儲蓄 ${fmtMoney(state.targetSavings)} 及消費計畫 ${fmtMoney(metrics.lockedPlansTotal)} 後，自由可用餘額維持 ${fmtMoney(metrics.freeAvailable)}，今日安全上限為 ${fmtMoney(metrics.safeDailyLimit)}。整體三級瀑布防守紀律維持穩健。`;
+
+        const report = {
+          id: 'rep_' + Date.now(),
+          date: today,
+          period: `${formatShortDate(startISO)} - ${formatShortDate(today)}`,
+          summary: aiBody || localSummary,
+          stats: {
+            total7: Number(total7.toFixed(1)),
+            dailyAvg: Number(dailyAvg.toFixed(1)),
+            savings: state.targetSavings
+          },
+          bullets: [
+            `消費結構焦點：${topCat && topCat.monthSum > 0 ? `本月最高支出類別為「${topCat.name}」（累計 ${fmtMoney(topCat.monthSum)}${topCat.limit > 0 ? `，已用限額 ${topCat.pct}%` : '，未設限額'}）。` : '本月暫未錄得分類支出，防守狀態良好。'}`,
+            `帳戶分流比例：過去 7 日現金支出 ${fmtMoney(cash7)}（${cashRatio}%）、八達通支出 ${fmtMoney(oct7)}（${octRatio}%），雙帳戶分開記帳有助防止零碎通勤費蠶食日常現金。`,
+            `三級瀑布紀律：目標儲蓄 ${fmtMoney(state.targetSavings)} 保持 100% 獨立保護，未被日常消費動用；${warningCats.length > 0 ? `以下分類逼近或超出紅線：${warningCats.map(c => `${c.name}(${c.pct}%)`).join('、')}。` : '已設限額的分類均維持於 80% 安全線內。'}`,
+            `下週具體微調：${metrics.hasValidPayday ? `距離「${state.paydayLabel || '出糧日'}」尚餘 ${metrics.daysToPayday} 日，` : '尚未設定下次出糧日，建議於「規劃」補上以啟動倒數跑道；'}${metrics.isDeficit ? '請連續執行零非必要消費直至自由可用回正。' : dailyAvg > metrics.safeDailyLimit && metrics.safeDailyLimit > 0 ? `目前日均消耗高於今日上限（${fmtMoney(metrics.safeDailyLimit)}），建議下週每日壓低約 ${fmtMoney(dailyAvg - metrics.safeDailyLimit)}。` : '維持現有節奏，任何額外聚會或購物應先寫入「消費計畫」再執行。'}`
+          ]
+        };
+
+        setState(prev => ({
+          ...prev,
+          lastReportDate: today,
+          reports: [report, ...prev.reports]
+        }));
+
+        if (!isAuto) showToast('已生成 7 日財務週報', 'green');
+      }, [state, metrics, showToast]);
+
+      // Auto-trigger weekly report when 7 days have elapsed since lastReportDate
+      useEffect(() => {
+        if (autoReportCheckedRef.current) return;
+        const today = getTodayISO();
+        if (state.lastReportDate && daysDiff(state.lastReportDate, today) >= 7) {
+          autoReportCheckedRef.current = true;
+          generateWeeklyReport(true);
+        }
+      }, [state.lastReportDate, generateWeeklyReport]);
+
+      const maskCls = state.privacyMode ? 'privacy-blur' : 'privacy-clear';
+
+      return (
+        <div
+          className="min-h-screen bg-[#0A0A0B] text-[#F4F4F6] flex flex-col max-w-2xl mx-auto relative select-none"
+          onTouchStart={onPageTouchStart}
+          onTouchEnd={onPageTouchEnd}
+        >
+          {/* Hidden iOS Safari 18+ Taptic Engine Switch */}
+          <label
+            ref={iosLabelRef}
+            htmlFor="zz-ios-taptic"
+            aria-hidden="true"
+            style={{ position: 'fixed', top: 0, left: '-9999px', width: '1px', height: '1px', opacity: 0, pointerEvents: 'none' }}
+          >
+            <input ref={iosInputRef} id="zz-ios-taptic" type="checkbox" tabIndex={-1} readOnly />
+          </label>
+
+          {/* MINIMALIST FIXED HEADER */}
+          <header className="sticky top-0 z-30 bg-[#0A0A0B]/90 backdrop-blur-md px-4 pb-2.5 safe-top flex items-center justify-between border-b border-[#1E1E22]">
+            <button
+              type="button"
+              onClick={() => {
+                feedback('tick', 'light');
+                setShowSettings(true);
+              }}
+              aria-label="設定"
+              className="tactile-btn relative w-9 h-9 rounded-full bg-[#161618] border border-[#FF6B00]/45 flex items-center justify-center shadow-[0_0_14px_rgba(255,107,0,0.2)]"
+            >
+              <WireframeGlobeIcon className="w-5 h-5" />
+              {state.privacyMode && (
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF6B00] border-2 border-[#0A0A0B]" />
+              )}
+            </button>
+
+            <div className="text-xs font-semibold tracking-wide text-zinc-200 tabular-nums">
+              {headerDate}
+            </div>
+          </header>
+
+          {/* TOAST */}
+          {toast && (
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[86%] max-w-xs pointer-events-none">
+              <div
+                className={`px-4 py-2 rounded-full border text-xs font-semibold text-center shadow-2xl backdrop-blur-xl ${
+                  toast.tone === 'green'
+                    ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200'
+                    : toast.tone === 'red'
+                    ? 'bg-red-950/90 border-[#FF3B30]/60 text-red-200'
+                    : 'bg-[#1E1E22]/95 border-[#FF6B00]/60 text-[#FF9E44]'
+                }`}
+              >
+                {toast.msg}
+              </div>
+            </div>
+          )}
+
+          {/* ACTIVE TAB CONTENT */}
+          <main className="flex-1 px-4 pt-3.5 pb-28 space-y-3.5">
+            {activeTab === 0 && (
+              <BudgetTab state={state} setState={setState} metrics={metrics} maskCls={maskCls} showToast={showToast} />
+            )}
+            {activeTab === 1 && (
+              <ExpensesTab state={state} maskCls={maskCls} deleteTransaction={deleteTransaction} />
+            )}
+            {activeTab === 2 && (
+              <HomeTab
+                state={state}
+                setState={setState}
+                metrics={metrics}
+                maskCls={maskCls}
+                addTransaction={addTransaction}
+                switchTab={switchTab}
+                showToast={showToast}
+              />
+            )}
+            {activeTab === 3 && (
+              <PlanTab state={state} setState={setState} metrics={metrics} maskCls={maskCls} showToast={showToast} />
+            )}
+            {activeTab === 4 && (
+              <AIAssistantTab
+                state={state}
+                setState={setState}
+                metrics={metrics}
+                maskCls={maskCls}
+                generateWeeklyReport={generateWeeklyReport}
+              />
+            )}
+          </main>
+
+          {/* FLOATING IPHONE FROSTED GLASS SLIDE BAR */}
+          <FloatingSlideBar activeTab={activeTab} onSelectTab={switchTab} />
+
+          {/* [設定] MODAL */}
+          {showSettings && (
+            <SettingsModal
+              state={state}
+              setState={setState}
+              onClose={() => {
+                feedback('tick', 'light');
+                setShowSettings(false);
+              }}
+              showToast={showToast}
+            />
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // FLOATING IPHONE SLIDE BAR (TAP + THUMB SCRUB)
+    // =========================================================================
+    function FloatingSlideBar({ activeTab, onSelectTab }) {
+      const barRef = useRef(null);
+      const scrubbingRef = useRef(false);
+      const lastIdxRef = useRef(activeTab);
+
+      useEffect(() => {
+        lastIdxRef.current = activeTab;
+      }, [activeTab]);
+
+      const indexFromX = (clientX) => {
+        if (!barRef.current) return activeTab;
+        const rect = barRef.current.getBoundingClientRect();
+        const pad = 6;
+        const ratio = Math.min(0.9999, Math.max(0, (clientX - rect.left - pad) / Math.max(1, rect.width - pad * 2)));
+        return Math.floor(ratio * TABS.length);
+      };
+
+      const onPointerDown = (e) => {
+        scrubbingRef.current = true;
+        if (barRef.current && e.pointerId !== undefined) {
+          try { barRef.current.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const idx = indexFromX(e.clientX);
+        if (idx !== lastIdxRef.current) {
+          lastIdxRef.current = idx;
+          onSelectTab(idx);
+        }
+      };
+
+      const onPointerMove = (e) => {
+        if (!scrubbingRef.current) return;
+        const idx = indexFromX(e.clientX);
+        if (idx !== lastIdxRef.current) {
+          lastIdxRef.current = idx;
+          onSelectTab(idx);
+        }
+      };
+
+      const onPointerEnd = () => {
+        scrubbingRef.current = false;
+      };
+
+      return (
+        <div data-no-swipe="true" className="fixed left-0 right-0 z-40 flex justify-center px-4 floating-bar-offset pointer-events-none">
+          <div
+            ref={barRef}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+            style={{ touchAction: 'none' }}
+            className="ios-slide-bar pointer-events-auto relative w-full max-w-md h-14 rounded-full p-1.5 grid grid-cols-5 items-center cursor-pointer select-none"
+          >
+            <div
+              className="ios-active-pill absolute top-1.5 bottom-1.5 left-1.5 rounded-full transition-transform duration-300 ease-out pointer-events-none"
+              style={{
+                width: 'calc((100% - 12px) / 5)',
+                transform: `translateX(${activeTab * 100}%)`
+              }}
+            />
+            {TABS.map(tab => (
+              <button
+                key={tab.idx}
+                type="button"
+                onClick={() => onSelectTab(tab.idx)}
+                className={`relative z-10 h-full flex items-center justify-center rounded-full text-xs tracking-wide transition-colors duration-200 ${
+                  activeTab === tab.idx ? 'text-black font-bold' : 'text-zinc-400 font-medium'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // TAB 2 (CENTER): 主頁
+    // =========================================================================
+    function HomeTab({ state, setState, metrics, maskCls, addTransaction, switchTab, showToast }) {
+      const [showWaterfall, setShowWaterfall] = useState(false);
+      const [simDailyBurn, setSimDailyBurn] = useState(50);
+
+      // Quick Payday inline editor
+      const [editingPayday, setEditingPayday] = useState(false);
+      const [tempPayDate, setTempPayDate] = useState(state.paydayDate || addDaysISO(metrics.today, 14));
+      const [tempPayLabel, setTempPayLabel] = useState(state.paydayLabel || '出糧日');
+
+      // Direct inline editor for 現金 / 八達通 (balance + reference budget)
+      const [editAccount, setEditAccount] = useState(null); // 'cash' | 'octopus' | null
+      const [tempBal, setTempBal] = useState('');
+      const [tempCap, setTempCap] = useState('');
+
+      // Cantonese 1-line quick entry
+      const [nlText, setNlText] = useState('');
+
+      // Manual entry panel
+      const [manualMode, setManualMode] = useState('expense'); // 'expense' | 'income'
+      const [manualAmt, setManualAmt] = useState('');
+      const [manualNote, setManualNote] = useState('');
+      const [manualAcc, setManualAcc] = useState('cash');
+      const [manualCat, setManualCat] = useState(state.categories[0]?.id || 'food');
+
+      useEffect(() => {
+        if (!state.categories.some(c => c.id === manualCat)) {
+          setManualCat(state.categories[0]?.id || 'other');
+        }
+      }, [state.categories, manualCat]);
+
+      const parsedPreview = useMemo(() => parseCantoneseEntry(nlText, state.categories), [nlText, state.categories]);
+
+      // Projected Zero-Cash Date from interactive burn slider
+      const zeroCashPreview = useMemo(() => {
+        if (metrics.freeAvailable <= 0) return { days: 0, date: formatShortDate(metrics.today) };
+        const burn = Math.max(1, safeNum(simDailyBurn));
+        const days = Math.floor(metrics.freeAvailable / burn);
+        return { days, date: formatShortDate(addDaysISO(metrics.today, days)) };
+      }, [metrics.freeAvailable, metrics.today, simDailyBurn]);
+
+      // Dual-track runway percentages
+      const cashRef = state.cashBudget > 0 ? state.cashBudget : Math.max(0, state.cash);
+      const octRef = state.octopusBudget > 0 ? state.octopusBudget : Math.max(0, state.octopus);
+
+      const cashBarPct = cashRef > 0 ? Math.min(100, Math.max(0, (state.cash / cashRef) * 100)) : 0;
+      const octBarPct = octRef > 0 ? Math.min(100, Math.max(0, (state.octopus / octRef) * 100)) : 0;
+
+      const freeRatioPct = metrics.isDeficit
+        ? 100
+        : cashRef > 0
+        ? Math.min(100, Math.max(metrics.freeAvailable > 0 ? 6 : 0, (metrics.freeAvailable / cashRef) * 100))
+        : 0;
+
+      const timeTrackPct = metrics.hasValidPayday
+        ? Math.min(100, Math.max(8, Math.round(((30 - Math.min(30, metrics.daysToPayday)) / 30) * 100)))
+        : 0;
+
+      const savePayday = (e) => {
+        e.preventDefault();
+        if (!tempPayDate) return;
+        feedback('chime', 'confirm');
+        setState(prev => ({
+          ...prev,
+          paydayDate: tempPayDate,
+          paydayLabel: tempPayLabel.trim() || '出糧日'
+        }));
+        setEditingPayday(false);
+        showToast('已設定出糧日', 'green');
+      };
+
+      const openAccountEditor = (acc) => {
+        feedback('tick', 'light');
+        setEditAccount(acc);
+        setTempBal(String(acc === 'cash' ? state.cash : state.octopus));
+        setTempCap(String(acc === 'cash' ? state.cashBudget : state.octopusBudget));
+      };
+
+      const saveAccountEditor = (e) => {
+        e.preventDefault();
+        const bal = Number(tempBal);
+        const cap = Math.max(0, safeNum(tempCap));
+        if (tempBal === '' || !Number.isFinite(bal)) {
+          feedback('alert', 'alert');
+          return;
+        }
+        feedback('chime', 'confirm');
+        setState(prev =>
+          editAccount === 'cash'
+            ? { ...prev, cash: Number(bal.toFixed(1)), cashBudget: Number(cap.toFixed(1)) }
+            : { ...prev, octopus: Number(bal.toFixed(1)), octopusBudget: Number(cap.toFixed(1)) }
+        );
+        setEditAccount(null);
+        showToast(editAccount === 'cash' ? '現金已更新' : '八達通已更新', 'green');
+      };
+
+      const submitNL = (e) => {
+        e.preventDefault();
+        if (!parsedPreview || parsedPreview.amount <= 0) {
+          feedback('alert', 'alert');
+          showToast('請輸入金額，如：食飯 55', 'red');
+          return;
+        }
+        addTransaction(parsedPreview);
+        setNlText('');
+      };
+
+      const submitManual = (e) => {
+        e.preventDefault();
+        const amt = safeNum(manualAmt);
+        if (!manualAmt || amt <= 0) {
+          feedback('alert', 'alert');
+          showToast('請輸入有效金額', 'red');
+          return;
+        }
+        addTransaction({
+          type: manualMode,
+          account: manualAcc,
+          amount: amt,
+          note: manualNote.trim() || (manualMode === 'income' ? '存入' : '支出'),
+          categoryId: manualCat
+        });
+        setManualAmt('');
+        setManualNote('');
+      };
+
+      return (
+        <div className="space-y-3.5">
+          {/* 1. WATERFALL HERO & PAYDAY TELEMETRY RUNWAY */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4 space-y-3">
+            <div
+              onClick={() => {
+                feedback('tick', 'light');
+                setShowWaterfall(v => !v);
+              }}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                feedback('toggle', 'light');
+                setState(prev => ({ ...prev, privacyMode: !prev.privacyMode }));
+              }}
+              className="flex items-end justify-between cursor-pointer"
+            >
+              <div>
+                <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                  <span>自由可用</span>
+                  <span className="text-[10px] text-zinc-600">{showWaterfall ? '▲' : '▼'}</span>
+                </div>
+                <div className={`text-3xl font-bold tracking-tight tabular-nums mt-0.5 ${maskCls} ${metrics.isDeficit ? 'text-[#FF3B30]' : 'text-white'}`}>
+                  {fmtMoney(metrics.freeAvailable)}
+                </div>
+              </div>
+
+              <div className="text-right">
+                <div className="text-[11px] text-zinc-400">今日安全上限</div>
+                <div className={`text-xl font-bold tabular-nums mt-0.5 ${maskCls} ${metrics.isDeficit ? 'text-[#FF3B30]' : 'text-[#FF6B00]'}`}>
+                  {fmtMoney(metrics.safeDailyLimit)}
+                </div>
+              </div>
+            </div>
+
+            {showWaterfall && (
+              <div className="pt-2.5 border-t border-[#2A2A2E] space-y-1.5 text-xs tabular-nums">
+                <div className="flex justify-between text-zinc-300">
+                  <span>現金</span>
+                  <span className={maskCls}>{fmtMoney(state.cash)}</span>
+                </div>
+                <div className="flex justify-between text-emerald-400">
+                  <span>🔒 目標儲蓄</span>
+                  <span className={maskCls}>-{fmtMoney(state.targetSavings)}</span>
+                </div>
+                <div className="flex justify-between text-[#FF9E44]">
+                  <span>消費計畫（{metrics.upcomingPlans.length}項）</span>
+                  <span className={maskCls}>-{fmtMoney(metrics.lockedPlansTotal)}</span>
+                </div>
+              </div>
+            )}
+
+            {/* PAYDAY TELEMETRY RUNWAY (DUAL-TRACK) */}
+            <div className="pt-2.5 border-t border-[#2A2A2E] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${metrics.isDeficit ? 'bg-[#FF3B30] animate-ping' : 'bg-[#FF6B00]'}`} />
+                  <span className="text-xs font-semibold text-zinc-200">出糧時間軸</span>
+                </div>
+
+                {metrics.hasValidPayday ? (
+                  <button
+                    type="button"
+                    onClick={() => switchTab(3)}
+                    className={`tactile-btn text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full tabular-nums border ${
+                      metrics.isDeficit
+                        ? 'bg-[#FF3B30]/20 text-[#FF3B30] border-[#FF3B30]/40'
+                        : 'bg-[#1E1E22] text-[#FF9E44] border-[#2A2A2E]'
+                    }`}
+                  >
+                    {state.paydayLabel || '出糧日'} · T-{metrics.daysToPayday}日
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setEditingPayday(v => !v);
+                    }}
+                    className="tactile-btn text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FF6B00]/15 text-[#FF6B00] border border-[#FF6B00]/40"
+                  >
+                    + 設定出糧日
+                  </button>
+                )}
+              </div>
+
+              {editingPayday && !metrics.hasValidPayday && (
+                <form onSubmit={savePayday} className="flex gap-1.5 bg-[#1E1E22] p-2 rounded-xl border border-[#2A2A2E]">
+                  <input
+                    type="text"
+                    value={tempPayLabel}
+                    onChange={(e) => setTempPayLabel(e.target.value)}
+                    placeholder="標籤"
+                    className="w-20 bg-[#0A0A0B] border border-[#2A2A2E] rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-[#FF6B00]"
+                  />
+                  <input
+                    type="date"
+                    value={tempPayDate}
+                    onChange={(e) => setTempPayDate(e.target.value)}
+                    className="flex-1 min-w-0 bg-[#0A0A0B] border border-[#2A2A2E] rounded-lg px-2 py-1 text-xs text-white tabular-nums focus:outline-none focus:border-[#FF6B00]"
+                  />
+                  <button type="submit" className="tactile-btn px-3 py-1 rounded-lg bg-[#FF6B00] text-black font-bold text-xs">
+                    存
+                  </button>
+                </form>
+              )}
+
+              {/* Dual-Track Telemetry Bars */}
+              <div className="space-y-1.5">
+                {/* Track 1: Countdown Progress */}
+                <div className="h-1.5 rounded-full bg-[#0A0A0B] border border-[#2A2A2E] overflow-hidden">
+                  <div
+                    style={{ width: `${timeTrackPct}%` }}
+                    className="h-full rounded-full bg-zinc-500 transition-all duration-500"
+                  />
+                </div>
+                {/* Track 2: Remaining Free Cash Ratio with Glowing Pulse */}
+                <div className="relative h-2.5 rounded-full bg-[#0A0A0B] border border-[#2A2A2E] overflow-hidden">
+                  <div
+                    style={{ width: `${freeRatioPct}%` }}
+                    className={`h-full rounded-full transition-all duration-500 relative overflow-hidden ${
+                      metrics.isDeficit
+                        ? 'bg-gradient-to-r from-[#B91C1C] via-[#FF3B30] to-[#FF9E44] runway-glow-alert'
+                        : freeRatioPct > 0
+                        ? 'bg-gradient-to-r from-[#CC4E00] via-[#FF6B00] to-[#FF9E44] runway-glow-ok'
+                        : ''
+                    }`}
+                  >
+                    {freeRatioPct > 0 && <div className="w-1/3 h-full bg-white/30 blur-[2px] runway-scan" />}
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Burn-Rate Preview Slider */}
+              <div data-no-swipe="true" className="bg-[#1E1E22] border border-[#2A2A2E] rounded-xl p-2.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] tabular-nums">
+                  <span className="text-zinc-400">
+                    日均 <strong className="text-[#FF9E44]">${simDailyBurn}</strong>
+                  </span>
+                  <span className="text-zinc-300">
+                    {metrics.isDeficit ? (
+                      <span className="text-[#FF3B30] font-semibold">已透支</span>
+                    ) : metrics.freeAvailable === 0 ? (
+                      <span className="text-zinc-500">未有可用餘額</span>
+                    ) : (
+                      <>
+                        見底 <strong className="text-white">{zeroCashPreview.date}</strong> ({zeroCashPreview.days}日)
+                      </>
+                    )}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="10"
+                  max="250"
+                  step="5"
+                  value={simDailyBurn}
+                  onChange={(e) => setSimDailyBurn(Number(e.target.value))}
+                  className="w-full"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* 2. DUAL PROGRESS BARS: 現金 & 八達通 (CLICKABLE TO EDIT) */}
+          <section className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => openAccountEditor('cash')}
+              className="tactile-btn text-left rounded-2xl bg-[#161618] border border-[#2A2A2E] hover:border-[#FF6B00]/50 p-3.5 space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-400">現金</span>
+                <span className="text-[10px] text-zinc-500">編輯</span>
+              </div>
+              <div className={`text-lg font-bold tabular-nums ${maskCls} ${state.cash < 0 ? 'text-[#FF3B30]' : 'text-white'}`}>
+                {fmtMoney(state.cash)}
+              </div>
+              <div className="h-1.5 rounded-full bg-[#0A0A0B] overflow-hidden">
+                <div
+                  style={{ width: `${cashBarPct}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF9E44] transition-all duration-300"
+                />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openAccountEditor('octopus')}
+              className="tactile-btn text-left rounded-2xl bg-[#161618] border border-[#2A2A2E] hover:border-emerald-500/50 p-3.5 space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-400">八達通</span>
+                <span className="text-[10px] text-zinc-500">編輯</span>
+              </div>
+              <div className={`text-lg font-bold tabular-nums ${maskCls} ${state.octopus < 0 ? 'text-[#FF3B30]' : 'text-white'}`}>
+                {fmtMoney(state.octopus)}
+              </div>
+              <div className="h-1.5 rounded-full bg-[#0A0A0B] overflow-hidden">
+                <div
+                  style={{ width: `${octBarPct}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300"
+                />
+              </div>
+            </button>
+          </section>
+
+          {/* Inline Account Balance & Reference Budget Editor */}
+          {editAccount && (
+            <form onSubmit={saveAccountEditor} className="rounded-2xl bg-[#1E1E22] border border-[#FF6B00] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#FF9E44]">{editAccount === 'cash' ? '現金' : '八達通'}設定</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    feedback('tick', 'light');
+                    setEditAccount(null);
+                  }}
+                  className="text-zinc-400 text-xs"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">現有餘額</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={tempBal}
+                    onChange={(e) => setTempBal(e.target.value)}
+                    className="w-full bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">參考預算</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="10"
+                    value={tempCap}
+                    onChange={(e) => setTempCap(e.target.value)}
+                    className="w-full bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none"
+                  />
+                </div>
+              </div>
+              <button type="submit" className="tactile-btn w-full py-2 rounded-xl bg-[#FF6B00] text-black font-bold text-xs">
+                儲存
+              </button>
+            </form>
+          )}
+
+          {/* 3. QUICK ENTRY CARD: CANTONESE 1-LINE + CLEAN MANUAL ENTRY */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4 space-y-3.5">
+            {/* Cantonese 1-Line Natural Language Input */}
+            <form onSubmit={submitNL} className="space-y-2">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={nlText}
+                  onChange={(e) => setNlText(e.target.value)}
+                  placeholder="一句入數：食飯 55 / 搭車 13.2 / 存入 500 兼職"
+                  className="flex-1 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-600 focus:outline-none"
+                />
+                <button type="submit" className="tactile-btn px-4 py-2.5 rounded-xl bg-[#FF6B00] text-black font-bold text-xs whitespace-nowrap">
+                  入數
+                </button>
+              </div>
+
+              {parsedPreview && parsedPreview.amount > 0 && (
+                <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#1E1E22] text-xs">
+                  <span className="text-zinc-300 truncate">
+                    {parsedPreview.type === 'income' ? '存入' : '支出'} · {parsedPreview.account === 'octopus' ? '八達通' : '現金'} · <strong className="text-white">{parsedPreview.note}</strong>
+                  </span>
+                  <span className={`font-bold tabular-nums ml-2 ${parsedPreview.type === 'income' ? 'text-emerald-400' : 'text-[#FF6B00]'}`}>
+                    {parsedPreview.type === 'income' ? '+' : '-'}{fmtMoney(parsedPreview.amount)}
+                  </span>
+                </div>
+              )}
+            </form>
+
+            <div className="border-t border-[#2A2A2E]" />
+
+            {/* Manual Entry Panel */}
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-1.5 bg-[#0A0A0B] p-1 rounded-xl border border-[#2A2A2E]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    feedback('tick', 'light');
+                    setManualMode('expense');
+                  }}
+                  className={`tactile-btn py-1.5 rounded-lg text-xs font-bold ${
+                    manualMode === 'expense' ? 'bg-[#FF6B00] text-black' : 'text-zinc-400'
+                  }`}
+                >
+                  支出
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    feedback('tick', 'light');
+                    setManualMode('income');
+                  }}
+                  className={`tactile-btn py-1.5 rounded-lg text-xs font-bold ${
+                    manualMode === 'income' ? 'bg-emerald-500 text-black' : 'text-zinc-400'
+                  }`}
+                >
+                  存入
+                </button>
+              </div>
+
+              <form onSubmit={submitManual} className="space-y-3">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="text-[11px] text-zinc-400 block mb-1">
+                      {manualMode === 'expense' ? '支出金額' : '存入金額'}
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={manualAmt}
+                      onChange={(e) => setManualAmt(e.target.value)}
+                      placeholder="0"
+                      className="w-full bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-2 text-sm text-white tabular-nums focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-zinc-400 block mb-1">
+                      {manualMode === 'expense' ? '用途' : '來源'}
+                    </label>
+                    <input
+                      type="text"
+                      value={manualNote}
+                      onChange={(e) => setManualNote(e.target.value)}
+                      placeholder={manualMode === 'expense' ? '如：食飯/聚會' : '如：兼職/津貼'}
+                      className="w-full bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Account Toggle */}
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-zinc-400">帳戶</span>
+                  <div className="grid grid-cols-2 gap-1.5 bg-[#0A0A0B] p-1 rounded-xl border border-[#2A2A2E] w-44">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        feedback('tick', 'light');
+                        setManualAcc('cash');
+                      }}
+                      className={`tactile-btn py-1 rounded-lg text-[11px] font-semibold ${
+                        manualAcc === 'cash'
+                          ? 'bg-[#1E1E22] text-[#FF9E44] border border-[#FF6B00]/45'
+                          : 'text-zinc-500'
+                      }`}
+                    >
+                      現金
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        feedback('tick', 'light');
+                        setManualAcc('octopus');
+                      }}
+                      className={`tactile-btn py-1 rounded-lg text-[11px] font-semibold ${
+                        manualAcc === 'octopus'
+                          ? 'bg-[#1E1E22] text-emerald-400 border border-emerald-500/45'
+                          : 'text-zinc-500'
+                      }`}
+                    >
+                      八達通
+                    </button>
+                  </div>
+                </div>
+
+                {/* Category Picker (Expense) */}
+                {manualMode === 'expense' && (
+                  <div data-no-swipe="true" className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    {state.categories.map(cat => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          feedback('tick', 'light');
+                          setManualCat(cat.id);
+                        }}
+                        className={`tactile-btn px-3 py-1.5 rounded-full text-xs whitespace-nowrap border flex items-center gap-1.5 ${
+                          manualCat === cat.id
+                            ? 'bg-[#FF6B00]/20 border-[#FF6B00] text-white font-semibold'
+                            : 'bg-[#1E1E22] border-[#2A2A2E] text-zinc-400'
+                        }`}
+                      >
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color }} />
+                        <span>{cat.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className={`tactile-btn w-full py-2.5 rounded-xl font-bold text-xs ${
+                    manualMode === 'expense' ? 'bg-[#FF6B00] text-black' : 'bg-emerald-500 text-black'
+                  }`}
+                >
+                  {manualMode === 'expense' ? '確認支出' : '確認存入'}
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // TAB 0: 預算 (目標儲蓄 + 分類限額)
+    // =========================================================================
+    function BudgetTab({ state, setState, metrics, maskCls, showToast }) {
+      const [savingsVal, setSavingsVal] = useState(String(state.targetSavings));
+      const [confirmLower, setConfirmLower] = useState(null);
+
+      const [newName, setNewName] = useState('');
+      const [newLimit, setNewLimit] = useState('0');
+      const [newColor, setNewColor] = useState('#FF6B00');
+      const COLORS = ['#FF6B00', '#FF9E44', '#10B981', '#3B82F6', '#A855F7', '#EC4899', '#EAB308'];
+
+      useEffect(() => {
+        setSavingsVal(String(state.targetSavings));
+      }, [state.targetSavings]);
+
+      const requestSaveSavings = () => {
+        const next = Math.max(0, safeNum(savingsVal));
+        if (next < state.targetSavings) {
+          feedback('alert', 'alert');
+          setConfirmLower(next);
+          return;
+        }
+        feedback('chime', 'confirm');
+        setState(prev => ({ ...prev, targetSavings: Number(next.toFixed(1)) }));
+        setConfirmLower(null);
+        showToast('目標儲蓄已鎖定', 'green');
+      };
+
+      const applyLowerSavings = () => {
+        if (confirmLower === null) return;
+        feedback('chime', 'confirm');
+        setState(prev => ({ ...prev, targetSavings: Number(confirmLower.toFixed(1)) }));
+        setConfirmLower(null);
+        showToast('已調低目標儲蓄', 'orange');
+      };
+
+      const updateLimit = (id, raw) => {
+        const val = Math.max(0, safeNum(raw));
+        setState(prev => ({
+          ...prev,
+          categories: prev.categories.map(c => (c.id === id ? { ...c, limit: val } : c))
+        }));
+      };
+
+      const deleteCategory = (id) => {
+        if (state.categories.length <= 1) {
+          feedback('alert', 'alert');
+          showToast('最少保留 1 個分類', 'red');
+          return;
+        }
+        feedback('tick', 'light');
+        setState(prev => ({
+          ...prev,
+          categories: prev.categories.filter(c => c.id !== id)
+        }));
+        showToast('已刪除分類', 'orange');
+      };
+
+      const addCategory = (e) => {
+        e.preventDefault();
+        if (!newName.trim()) {
+          feedback('alert', 'alert');
+          return;
+        }
+        feedback('chime', 'confirm');
+        const created = {
+          id: 'cat_' + Date.now(),
+          name: newName.trim(),
+          color: newColor,
+          limit: Math.max(0, safeNum(newLimit))
+        };
+        setState(prev => ({ ...prev, categories: [...prev.categories, created] }));
+        setNewName('');
+        setNewLimit('0');
+        showToast(`已新增「${created.name}」`, 'green');
+      };
+
+      return (
+        <div className="space-y-3.5">
+          {/* 1. TARGET SAVINGS */}
+          <section className="rounded-2xl bg-[#161618] border border-emerald-500/35 p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-400">🔒 目標儲蓄</span>
+              <span className={`text-sm font-bold text-emerald-300 tabular-nums ${maskCls}`}>
+                {fmtMoney(state.targetSavings)}
+              </span>
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="number"
+                min="0"
+                step="10"
+                value={savingsVal}
+                onChange={(e) => setSavingsVal(e.target.value)}
+                className="flex-1 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white tabular-nums focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={requestSaveSavings}
+                className="tactile-btn px-4 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs"
+              >
+                鎖定
+              </button>
+            </div>
+
+            {confirmLower !== null && (
+              <div className="p-2.5 rounded-xl bg-[#FF3B30]/15 border border-[#FF3B30]/60 flex items-center justify-between gap-2 text-xs">
+                <span className="text-red-200 font-medium">調低目標儲蓄會影響防超支紀律，確定？</span>
+                <div className="flex gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={applyLowerSavings}
+                    className="tactile-btn px-2.5 py-1 rounded-lg bg-[#FF3B30] text-white font-bold"
+                  >
+                    確定
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setConfirmLower(null);
+                      setSavingsVal(String(state.targetSavings));
+                    }}
+                    className="px-2 py-1 rounded-lg bg-[#1E1E22] text-zinc-300"
+                  >
+                    取消
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 2. CATEGORY LIMITS */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4 space-y-3">
+            <h2 className="text-xs font-bold text-white">分類限額</h2>
+
+            <div className="space-y-2">
+              {state.categories.map(cat => {
+                const spent = state.transactions
+                  .filter(t => t.type === 'expense' && t.categoryId === cat.id && t.date.startsWith(metrics.monthPrefix))
+                  .reduce((s, t) => s + safeNum(t.amount), 0);
+                const pct = cat.limit > 0 ? Math.min(100, Math.round((spent / cat.limit) * 100)) : 0;
+                const over = cat.limit > 0 && spent > cat.limit;
+
+                return (
+                  <div key={cat.id} className="bg-[#1E1E22] p-3 rounded-xl border border-[#2A2A2E] space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
+                        <span className="font-semibold text-white truncate">{cat.name}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className={`tabular-nums text-[11px] ${maskCls} ${over ? 'text-[#FF3B30] font-bold' : 'text-zinc-400'}`}>
+                          {fmtMoney(spent)} /
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={cat.limit}
+                          onChange={(e) => updateLimit(cat.id, e.target.value)}
+                          className="w-16 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-lg px-2 py-0.5 text-xs text-white text-right tabular-nums focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => deleteCategory(cat.id)}
+                          aria-label="刪除分類"
+                          className="text-zinc-500 hover:text-[#FF3B30] px-1 text-xs"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#0A0A0B] overflow-hidden">
+                      <div
+                        style={{ width: `${pct}%`, backgroundColor: over ? '#FF3B30' : cat.color }}
+                        className="h-full rounded-full transition-all"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <form onSubmit={addCategory} className="pt-3 border-t border-[#2A2A2E] space-y-2.5">
+              <div className="flex items-center gap-1.5">
+                {COLORS.map(hex => (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setNewColor(hex);
+                    }}
+                    className={`w-6 h-6 rounded-full border-2 transition ${
+                      newColor === hex ? 'border-white scale-110' : 'border-transparent'
+                    }`}
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="新分類名稱"
+                  className="flex-1 min-w-0 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={newLimit}
+                  onChange={(e) => setNewLimit(e.target.value)}
+                  placeholder="月限額"
+                  className="w-20 bg-[#0A0A0B] border border-[#2A2A2E] rounded-xl px-2.5 py-1.5 text-xs text-white tabular-nums focus:outline-none"
+                />
+                <button type="submit" className="tactile-btn px-3.5 py-1.5 rounded-xl bg-[#FF6B00] text-black font-bold text-xs whitespace-nowrap">
+                  新增
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // TAB 1: 支出 (INTERACTIVE SVG DONUT CHART + HISTORY)
+    // =========================================================================
+    function ExpensesTab({ state, maskCls, deleteTransaction }) {
+      const [filter, setFilter] = useState('all'); // 'all' | 'cash' | 'octopus'
+      const [selectedSlice, setSelectedSlice] = useState(null);
+
+      const chartData = useMemo(() => {
+        const list = state.transactions.filter(t => {
+          if (t.type !== 'expense' || safeNum(t.amount) <= 0) return false;
+          if (filter !== 'all' && t.account !== filter) return false;
+          return true;
+        });
+
+        const grouped = {};
+        list.forEach(t => {
+          const cat = state.categories.find(c => c.id === t.categoryId) || { name: '其他', color: '#71717A' };
+          if (!grouped[cat.name]) grouped[cat.name] = { label: cat.name, value: 0, color: cat.color };
+          grouped[cat.name].value += safeNum(t.amount);
+        });
+
+        const items = Object.values(grouped).sort((a, b) => b.value - a.value);
+        const total = items.reduce((s, i) => s + i.value, 0);
+        return { items, total };
+      }, [state.transactions, state.categories, filter]);
+
+      const slices = useMemo(() => {
+        if (chartData.total <= 0) return [];
+        let acc = 0;
+        return chartData.items.map(item => {
+          const pct = item.value / chartData.total;
+          const sx = Math.cos(2 * Math.PI * acc);
+          const sy = Math.sin(2 * Math.PI * acc);
+          acc += pct;
+          const ex = Math.cos(2 * Math.PI * acc);
+          const ey = Math.sin(2 * Math.PI * acc);
+          const largeArc = pct > 0.5 ? 1 : 0;
+          const d =
+            pct >= 0.999
+              ? 'M 1 0 A 1 1 0 1 1 1 -0.001 Z'
+              : `M ${sx} ${sy} A 1 1 0 ${largeArc} 1 ${ex} ${ey} L 0 0`;
+          return { ...item, pct, d };
+        });
+      }, [chartData]);
+
+      const history = useMemo(() => {
+        return state.transactions.filter(t => (filter === 'all' ? true : t.account === filter));
+      }, [state.transactions, filter]);
+
+      const activeSlice = selectedSlice !== null ? slices[selectedSlice] : null;
+
+      return (
+        <div className="space-y-3.5">
+          {/* FILTER PILLS */}
+          <div className="grid grid-cols-3 gap-1.5 bg-[#161618] p-1 rounded-2xl border border-[#2A2A2E]">
+            {[
+              { id: 'all', label: '全部' },
+              { id: 'cash', label: '現金' },
+              { id: 'octopus', label: '八達通' }
+            ].map(pill => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => {
+                  feedback('tick', 'light');
+                  setFilter(pill.id);
+                  setSelectedSlice(null);
+                }}
+                className={`tactile-btn py-1.5 rounded-xl text-xs font-semibold ${
+                  filter === pill.id ? 'bg-[#FF6B00] text-black' : 'text-zinc-400'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
+          {/* INTERACTIVE SVG DONUT CHART */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="relative w-36 h-36 shrink-0">
+                <svg viewBox="-1.12 -1.12 2.24 2.24" className="w-full h-full -rotate-90">
+                  {chartData.total <= 0 ? (
+                    <circle cx="0" cy="0" r="0.82" fill="none" stroke="#2A2A2E" strokeWidth="0.32" />
+                  ) : (
+                    slices.map((s, idx) => (
+                      <path
+                        key={idx}
+                        d={s.d}
+                        fill={s.color}
+                        stroke="#161618"
+                        strokeWidth="0.045"
+                        opacity={selectedSlice === null || selectedSlice === idx ? 1 : 0.35}
+                        onClick={() => {
+                          feedback('tick', 'light');
+                          setSelectedSlice(selectedSlice === idx ? null : idx);
+                        }}
+                        className="cursor-pointer transition-opacity"
+                      />
+                    ))
+                  )}
+                  <circle cx="0" cy="0" r="0.62" fill="#161618" />
+                </svg>
+
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
+                  <span className="text-[10px] text-zinc-400 truncate max-w-[78px]">
+                    {activeSlice ? activeSlice.label : '總支出'}
+                  </span>
+                  <span className={`text-sm font-bold text-white tabular-nums ${maskCls}`}>
+                    {fmtMoney(activeSlice ? activeSlice.value : chartData.total)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex-1 w-full space-y-1.5">
+                {slices.length === 0 ? (
+                  <div className="py-5 text-center text-xs text-zinc-500">暫無支出</div>
+                ) : (
+                  slices.map((item, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        feedback('tick', 'light');
+                        setSelectedSlice(selectedSlice === idx ? null : idx);
+                      }}
+                      className={`tactile-btn w-full flex items-center justify-between text-xs px-3 py-2 rounded-xl border ${
+                        selectedSlice === idx ? 'bg-[#1E1E22] border-[#FF6B00]' : 'bg-[#1E1E22] border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                        <span className="truncate">{item.label}</span>
+                      </div>
+                      <div className={`tabular-nums font-semibold shrink-0 ${maskCls}`}>
+                        <span>{fmtMoney(item.value)}</span>
+                        <span className="text-zinc-500 ml-1.5">({Math.round(item.pct * 100)}%)</span>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* TRANSACTION HISTORY */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-white">收支紀錄</span>
+              <span className="text-zinc-500 tabular-nums">{history.length} 筆</span>
+            </div>
+
+            {history.length === 0 ? (
+              <div className="py-6 text-center text-xs text-zinc-500">暫無紀錄</div>
+            ) : (
+              <div className="space-y-2">
+                {history.map(tx => {
+                  const cat = state.categories.find(c => c.id === tx.categoryId);
+                  const isInc = tx.type === 'income';
+                  return (
+                    <div key={tx.id} className="bg-[#1E1E22] p-3 rounded-xl border border-[#2A2A2E] flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: isInc ? '#10B981' : (cat?.color || '#FF6B00') }}
+                          />
+                          <span className="text-xs font-semibold text-white truncate">{tx.note}</span>
+                        </div>
+                        <div className="text-[10px] text-zinc-400 mt-0.5 pl-4 tabular-nums">
+                          {formatShortDate(tx.date)} · {tx.account === 'octopus' ? '八達通' : '現金'} · {isInc ? '存入' : (cat?.name || '其他')}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5">
+                        <span className={`text-xs font-bold tabular-nums ${maskCls} ${isInc ? 'text-emerald-400' : 'text-white'}`}>
+                          {isInc ? '+' : '-'}{fmtMoney(tx.amount)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => deleteTransaction(tx.id)}
+                          aria-label="刪除"
+                          className="tactile-btn text-zinc-500 hover:text-[#FF3B30] text-xs p-1"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // TAB 3: 規劃 (MULTI-MONTH 消費計畫 + 出糧日)
+    // =========================================================================
+    function PlanTab({ state, setState, metrics, maskCls, showToast }) {
+      const now = new Date();
+      const [year, setYear] = useState(now.getFullYear());
+      const [month, setMonth] = useState(now.getMonth());
+      const [selectedDate, setSelectedDate] = useState(metrics.today);
+
+      const [mode, setMode] = useState('plan'); // 'plan' | 'payday'
+      const [planNote, setPlanNote] = useState('');
+      const [planAmt, setPlanAmt] = useState('');
+      const [editingId, setEditingId] = useState(null);
+      const [payLabel, setPayLabel] = useState(state.paydayLabel || '出糧日');
+
+      const prevMonth = () => {
+        feedback('tick', 'light');
+        if (month === 0) { setYear(y => y - 1); setMonth(11); }
+        else setMonth(m => m - 1);
+      };
+
+      const nextMonth = () => {
+        feedback('tick', 'light');
+        if (month === 11) { setYear(y => y + 1); setMonth(0); }
+        else setMonth(m => m + 1);
+      };
+
+      const cells = useMemo(() => {
+        const firstDay = new Date(year, month, 1).getDay();
+        const total = new Date(year, month + 1, 0).getDate();
+        const arr = [];
+        for (let i = 0; i < firstDay; i++) arr.push(null);
+        for (let d = 1; d <= total; d++) {
+          const mm = String(month + 1).padStart(2, '0');
+          const dd = String(d).padStart(2, '0');
+          arr.push({ day: d, iso: `${year}-${mm}-${dd}` });
+        }
+        return arr;
+      }, [year, month]);
+
+      const dayPlans = useMemo(
+        () => (state.plans || []).filter(p => p.date === selectedDate),
+        [state.plans, selectedDate]
+      );
+
+      const savePlan = (e) => {
+        e.preventDefault();
+        const amt = Math.max(0, safeNum(planAmt));
+        if (!planNote.trim() || amt <= 0) {
+          feedback('alert', 'alert');
+          showToast('請輸入用途及金額', 'red');
+          return;
+        }
+        feedback('chime', 'confirm');
+        if (editingId) {
+          setState(prev => ({
+            ...prev,
+            plans: prev.plans
+              .map(p => (p.id === editingId ? { ...p, date: selectedDate, note: planNote.trim(), amount: amt } : p))
+              .sort((a, b) => a.date.localeCompare(b.date))
+          }));
+          setEditingId(null);
+          showToast('已更新消費計畫', 'green');
+        } else {
+          const item = { id: 'pl_' + Date.now(), date: selectedDate, note: planNote.trim(), amount: amt };
+          setState(prev => ({
+            ...prev,
+            plans: [...prev.plans, item].sort((a, b) => a.date.localeCompare(b.date))
+          }));
+          showToast(`已鎖定 ${fmtMoney(amt)}`, 'orange');
+        }
+        setPlanNote('');
+        setPlanAmt('');
+      };
+
+      const deletePlan = (id) => {
+        feedback('tick', 'light');
+        setState(prev => ({ ...prev, plans: prev.plans.filter(p => p.id !== id) }));
+        if (editingId === id) {
+          setEditingId(null);
+          setPlanNote('');
+          setPlanAmt('');
+        }
+        showToast('已刪除計畫', 'orange');
+      };
+
+      const setAsPayday = (e) => {
+        e.preventDefault();
+        feedback('chime', 'confirm');
+        setState(prev => ({
+          ...prev,
+          paydayDate: selectedDate,
+          paydayLabel: payLabel.trim() || '出糧日'
+        }));
+        showToast('已設為出糧日', 'green');
+      };
+
+      const clearPayday = () => {
+        feedback('tick', 'light');
+        setState(prev => ({ ...prev, paydayDate: '' }));
+        showToast('已移除出糧日', 'orange');
+      };
+
+      return (
+        <div className="space-y-3.5">
+          {/* MULTI-MONTH CALENDAR */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-white">消費計畫</h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={prevMonth}
+                  aria-label="上個月"
+                  className="tactile-btn w-7 h-7 rounded-lg bg-[#1E1E22] border border-[#2A2A2E] text-zinc-200 flex items-center justify-center"
+                >
+                  ‹
+                </button>
+                <span className="text-xs font-semibold text-zinc-200 tabular-nums min-w-[82px] text-center">
+                  {year}年{String(month + 1).padStart(2, '0')}月
+                </span>
+                <button
+                  type="button"
+                  onClick={nextMonth}
+                  aria-label="下個月"
+                  className="tactile-btn w-7 h-7 rounded-lg bg-[#1E1E22] border border-[#2A2A2E] text-zinc-200 flex items-center justify-center"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-zinc-500">
+              {WEEKDAYS_ZH.map(w => <div key={w}>{w}</div>)}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5">
+              {cells.map((cell, idx) => {
+                if (!cell) return <div key={`e_${idx}`} className="h-11" />;
+                const isSelected = selectedDate === cell.iso;
+                const isToday = cell.iso === metrics.today;
+                const isPayday = state.paydayDate === cell.iso;
+                const daySum = (state.plans || [])
+                  .filter(p => p.date === cell.iso)
+                  .reduce((s, p) => s + safeNum(p.amount), 0);
+
+                return (
+                  <button
+                    key={cell.iso}
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setSelectedDate(cell.iso);
+                      setEditingId(null);
+                    }}
+                    className={`tactile-btn h-11 rounded-xl border flex flex-col items-center justify-center tabular-nums ${
+                      isSelected
+                        ? 'bg-[#FF6B00]/25 border-[#FF6B00] text-white'
+                        : 'bg-[#1E1E22] border-[#2A2A2E] text-zinc-300'
+                    }`}
+                  >
+                    <span className={`text-xs font-semibold ${isToday ? 'text-[#FF6B00] underline' : ''}`}>
+                      {cell.day}
+                    </span>
+                    {isPayday ? (
+                      <span className="text-[8px] px-1 rounded bg-emerald-500 text-black font-bold leading-tight">出糧</span>
+                    ) : daySum > 0 ? (
+                      <span className={`text-[9px] text-[#FF9E44] font-bold leading-tight ${maskCls}`}>${daySum}</span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* SELECTED DATE FORM */}
+            <div className="pt-3 border-t border-[#2A2A2E] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#FF9E44] tabular-nums">{formatShortDate(selectedDate)}</span>
+                <div className="flex gap-1 bg-[#0A0A0B] p-0.5 rounded-lg border border-[#2A2A2E]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setMode('plan');
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
+                      mode === 'plan' ? 'bg-[#FF6B00] text-black' : 'text-zinc-400'
+                    }`}
+                  >
+                    消費計畫
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setMode('payday');
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
+                      mode === 'payday' ? 'bg-emerald-500 text-black' : 'text-zinc-400'
+                    }`}
+                  >
+                    出糧日
+                  </button>
+                </div>
+              </div>
+
+              {mode === 'plan' ? (
+                <div className="space-y-2">
+                  {dayPlans.map(p => (
+                    <div key={p.id} className="bg-[#0A0A0B] border border-[#2A2A2E] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                      <span className="text-zinc-200 truncate">{p.note}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className={`font-bold text-[#FF9E44] tabular-nums ${maskCls}`}>{fmtMoney(p.amount)}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            feedback('tick', 'light');
+                            setEditingId(p.id);
+                            setPlanNote(p.note);
+                            setPlanAmt(String(p.amount));
+                          }}
+                          className="text-zinc-400 hover:text-white text-[11px]"
+                        >
+                          改
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deletePlan(p.id)}
+                          className="text-zinc-500 hover:text-[#FF3B30] text-[11px]"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <form onSubmit={savePlan} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={planNote}
+                      onChange={(e) => setPlanNote(e.target.value)}
+                      placeholder="如：食飯/聚會"
+                      className="flex-1 min-w-0 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={planAmt}
+                      onChange={(e) => setPlanAmt(e.target.value)}
+                      placeholder="金額"
+                      className="w-20 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-2.5 py-2 text-xs text-white tabular-nums focus:outline-none"
+                    />
+                    <button type="submit" className="tactile-btn px-3.5 py-2 rounded-xl bg-[#FF6B00] text-black font-bold text-xs whitespace-nowrap">
+                      {editingId ? '更新' : '鎖定'}
+                    </button>
+                  </form>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {state.paydayDate === selectedDate && (
+                    <div className="bg-[#0A0A0B] border border-emerald-500/40 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                      <span className="text-emerald-400 font-semibold">已設為：{state.paydayLabel || '出糧日'}</span>
+                      <button type="button" onClick={clearPayday} className="text-[#FF3B30] font-semibold">
+                        移除
+                      </button>
+                    </div>
+                  )}
+                  <form onSubmit={setAsPayday} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={payLabel}
+                      onChange={(e) => setPayLabel(e.target.value)}
+                      placeholder="如：兼職出糧"
+                      className="flex-1 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+                    />
+                    <button type="submit" className="tactile-btn px-4 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs whitespace-nowrap">
+                      設為出糧日
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* UPCOMING LOCKED PLANS LIST */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-white">已鎖定消費計畫</span>
+              <span className={`font-bold text-[#FF9E44] tabular-nums ${maskCls}`}>{fmtMoney(metrics.lockedPlansTotal)}</span>
+            </div>
+
+            {metrics.upcomingPlans.length === 0 ? (
+              <div className="py-4 text-center text-xs text-zinc-500">暫無已鎖定計畫</div>
+            ) : (
+              <div className="space-y-2">
+                {metrics.upcomingPlans.map(p => (
+                  <div key={p.id} className="bg-[#1E1E22] p-3 rounded-xl border border-[#2A2A2E] flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-white truncate">{p.note}</div>
+                      <div className="text-[10px] text-zinc-400 tabular-nums">{formatShortDate(p.date)}</div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className={`text-xs font-bold text-[#FF9E44] tabular-nums ${maskCls}`}>{fmtMoney(p.amount)}</span>
+                      <button
+                        type="button"
+                        onClick={() => deletePlan(p.id)}
+                        className="text-zinc-500 hover:text-[#FF3B30] text-xs px-1"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // TAB 4: AI助手 (GEMINI 2.5 FLASH ADVISOR + 7-DAY WEEKLY REPORT)
+    // =========================================================================
+    function AIAssistantTab({ state, setState, metrics, maskCls, generateWeeklyReport }) {
+      const [input, setInput] = useState('');
+      const [thinking, setThinking] = useState(false);
+      const [selectedRepIdx, setSelectedRepIdx] = useState(0);
+
+      const activeReport = state.reports[selectedRepIdx] || state.reports[0] || null;
+
+      const buildLocalReply = (q) => {
+        if (state.cash === 0 && state.octopus === 0 && state.transactions.length === 0) {
+          return '目前帳本所有數值仍為 $0。建議先於「主頁」點按「現金」同「八達通」填寫現有餘額，再於「預算」鎖定目標儲蓄，並於「規劃」標記下次出糧日及已知聚會計畫，之後即可為你進行精準現金流分析。';
+        }
+        if (/(八達通|交通)/.test(q)) {
+          return `現時八達通餘額為 ${fmtMoney(state.octopus)}（本月累計八達通支出 ${fmtMoney(metrics.monthOctopusSpent)}，參考預算 ${fmtMoney(state.octopusBudget)}）。八達通與現金（${fmtMoney(state.cash)}）獨立分流，建議維持定期定額檢視，避免零碎交通費影響生活費判斷。`;
+        }
+        return metrics.isDeficit
+          ? `【赤字警戒】現時現金 ${fmtMoney(state.cash)}，扣除優先保護嘅目標儲蓄 ${fmtMoney(state.targetSavings)} 同已鎖定消費計畫 ${fmtMoney(metrics.lockedPlansTotal)} 後，自由可用餘額為 ${fmtMoney(metrics.freeAvailable)}，今日安全上限鎖死為 $0。\n\n建議立即採取兩步：1) 未來數日嚴格執行零非必要消費；2) 到「規劃」主動調低非必要嘅消費計畫預算以填平赤字，切勿動用目標儲蓄。`
+          : `【實時財務簡報】\n• 現金：${fmtMoney(state.cash)}｜八達通：${fmtMoney(state.octopus)}\n• 優先鎖定：目標儲蓄 ${fmtMoney(state.targetSavings)} ＋ 消費計畫 ${fmtMoney(metrics.lockedPlansTotal)}\n• 自由可用：${fmtMoney(metrics.freeAvailable)}｜今日安全上限：${fmtMoney(metrics.safeDailyLimit)}\n• 近 7 日開支：${fmtMoney(metrics.recent7Total)}（日均 ${fmtMoney(metrics.avgDailyBurn7)}）\n\n目前現金流處於正數安全區間。建議繼續將未來聚會或大額開支提前寫入「消費計畫」，保持儲蓄紀律。`;
+      };
+
+      const sendPrompt = async (override) => {
+        const question = (override || input).trim();
+        if (!question) return;
+
+        feedback('tick', 'light');
+        setState(prev => ({
+          ...prev,
+          chatHistory: [...prev.chatHistory, { role: 'user', text: question }]
+        }));
+        setInput('');
+        setThinking(true);
+
+        const compactSummary = JSON.stringify({
+          cash: state.cash,
+          octopus: state.octopus,
+          targetSavings: state.targetSavings,
+          lockedPlansTotal: metrics.lockedPlansTotal,
+          upcomingPlans: metrics.upcomingPlans.slice(0, 8),
+          freeAvailable: metrics.freeAvailable,
+          safeDailyLimit: metrics.safeDailyLimit,
+          paydayDate: state.paydayDate || null,
+          daysToPayday: metrics.daysToPayday,
+          recent7DaysSpent: metrics.recent7Total,
+          avgDailyBurn7: metrics.avgDailyBurn7,
+          recentTransactions: state.transactions.slice(0, 12).map(t => ({
+            date: t.date, type: t.type, account: t.account, amount: t.amount, note: t.note
+          }))
+        });
+
+        const liveReply = await callGemini25Flash({
+          apiKey: state.geminiApiKey,
+          systemInstruction: '你是「智帳」專屬的香港廣東話私人理財顧問。語氣客觀、理性、具鼓勵性但務實，絕不提及任何人名。請直接根據實時帳本 JSON 摘要給出具體、有數據支持的可行建議。',
+          userPrompt: `帳本摘要：${compactSummary}\n\n用戶提問：${question}`
+        });
+
+        feedback('chime', 'confirm');
+        setState(prev => ({
+          ...prev,
+          chatHistory: [...prev.chatHistory, { role: 'assistant', text: liveReply || buildLocalReply(question) }]
+        }));
+        setThinking(false);
+      };
+
+      return (
+        <div className="space-y-3.5">
+          {/* 1. 7-DAY FINANCIAL WEEKLY REPORT */}
+          <section className="rounded-2xl bg-[#161618] border border-[#FF6B00]/40 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-bold text-[#FF9E44]">7日財務週報</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRepIdx(0);
+                  generateWeeklyReport(false);
+                }}
+                className="tactile-btn px-3 py-1.5 rounded-xl bg-[#FF6B00] text-black font-bold text-xs"
+              >
+                生成週報
+              </button>
+            </div>
+
+            {state.reports.length > 1 && (
+              <div data-no-swipe="true" className="flex gap-1.5 overflow-x-auto no-scrollbar">
+                {state.reports.map((rep, idx) => (
+                  <button
+                    key={rep.id}
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setSelectedRepIdx(idx);
+                    }}
+                    className={`tactile-btn px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap border tabular-nums ${
+                      selectedRepIdx === idx
+                        ? 'bg-[#FF6B00]/20 border-[#FF6B00] text-[#FF9E44] font-semibold'
+                        : 'bg-[#1E1E22] border-[#2A2A2E] text-zinc-400'
+                    }`}
+                  >
+                    {formatShortDate(rep.date)}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {!activeReport ? (
+              <div className="bg-[#1E1E22] p-4 rounded-xl border border-[#2A2A2E] text-center text-xs text-zinc-400">
+                點按「生成週報」建立 7 日財務深度覆盤。
+              </div>
+            ) : (
+              <div className="bg-[#1E1E22] p-3.5 rounded-xl border border-[#2A2A2E] space-y-3">
+                <div className="flex items-center justify-between text-[11px] font-mono text-[#FF6B00] tabular-nums">
+                  <span>{activeReport.period}</span>
+                  <span>週報 #{state.reports.length - selectedRepIdx}</span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="bg-[#0A0A0B] rounded-lg p-2 border border-[#2A2A2E]">
+                    <div className="text-[10px] text-zinc-500">7日支出</div>
+                    <div className={`text-xs font-bold text-white tabular-nums mt-0.5 ${maskCls}`}>
+                      {fmtMoney(activeReport.stats.total7)}
+                    </div>
+                  </div>
+                  <div className="bg-[#0A0A0B] rounded-lg p-2 border border-[#2A2A2E]">
+                    <div className="text-[10px] text-zinc-500">日均消耗</div>
+                    <div className={`text-xs font-bold text-[#FF9E44] tabular-nums mt-0.5 ${maskCls}`}>
+                      {fmtMoney(activeReport.stats.dailyAvg)}
+                    </div>
+                  </div>
+                  <div className="bg-[#0A0A0B] rounded-lg p-2 border border-[#2A2A2E]">
+                    <div className="text-[10px] text-zinc-500">鎖定儲蓄</div>
+                    <div className={`text-xs font-bold text-emerald-400 tabular-nums mt-0.5 ${maskCls}`}>
+                      {fmtMoney(activeReport.stats.savings)}
+                    </div>
+                  </div>
+                </div>
+
+                <p className={`text-xs text-zinc-200 leading-relaxed whitespace-pre-line ${maskCls}`}>
+                  {activeReport.summary}
+                </p>
+
+                <ul className={`space-y-1.5 pt-2.5 border-t border-[#2A2A2E] text-xs text-zinc-300 leading-relaxed ${maskCls}`}>
+                  {activeReport.bullets.map((b, i) => <li key={i}>• {b}</li>)}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          {/* 2. CANTONESE AI FINANCIAL ADVISOR CHAT */}
+          <section className="rounded-2xl bg-[#161618] border border-[#2A2A2E] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold text-white">AI 財務顧問</h2>
+              <span className="text-[10px] text-[#FF9E44]">
+                {state.geminiApiKey.trim() ? 'Gemini 2.5 Flash' : '本地智能分析'}
+              </span>
+            </div>
+
+            <div data-no-swipe="true" className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {['分析目前可用空間', '如何壓低每日消耗？', '檢視八達通支出'].map((q, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => sendPrompt(q)}
+                  className="tactile-btn px-2.5 py-1.5 rounded-full bg-[#1E1E22] border border-[#2A2A2E] text-[11px] text-zinc-300 whitespace-nowrap"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              {state.chatHistory.map((m, idx) => (
+                <div
+                  key={idx}
+                  className={`p-3 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
+                    m.role === 'user'
+                      ? 'bg-[#FF6B00] text-black font-medium ml-8'
+                      : `bg-[#1E1E22] border border-[#2A2A2E] text-zinc-200 mr-4 ${maskCls}`
+                  }`}
+                >
+                  {m.text}
+                </div>
+              ))}
+              {thinking && (
+                <div className="p-3 rounded-2xl bg-[#1E1E22] text-xs text-[#FF9E44] mr-10 animate-pulse">
+                  分析數據中...
+                </div>
+              )}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendPrompt();
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="用廣東話問財務建議..."
+                className="flex-1 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={thinking}
+                className="tactile-btn px-4 py-2 rounded-xl bg-[#FF6B00] text-black font-bold text-xs whitespace-nowrap disabled:opacity-50"
+              >
+                發送
+              </button>
+            </form>
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // [設定] MODAL (100% LOCAL — ZERO CLOUD CODE)
+    // =========================================================================
+    function SettingsModal({ state, setState, onClose, showToast }) {
+      const [apiKey, setApiKey] = useState(state.geminiApiKey || '');
+      const [confirmReset, setConfirmReset] = useState(false);
+
+      const toggleSetting = (key, val) => {
+        if (key === 'soundEnabled') SoundFX.enabled = val;
+        if (key === 'hapticsEnabled') Haptics.enabled = val;
+        if (val || key === 'privacyMode') feedback('toggle', 'light');
+        setState(prev => ({ ...prev, [key]: val }));
+      };
+
+      const saveKey = () => {
+        feedback('chime', 'confirm');
+        setState(prev => ({ ...prev, geminiApiKey: apiKey.trim() }));
+        showToast('API Key 已儲存', 'green');
+      };
+
+      const exportJSON = () => {
+        feedback('tick', 'light');
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `智帳_本地備份_${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出本地備份', 'green');
+      };
+
+      const importJSON = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            setState({ ...createInitialState(), ...parsed });
+            feedback('chime', 'confirm');
+            showToast('備份匯入成功', 'green');
+            onClose();
+          } catch (_) {
+            feedback('alert', 'alert');
+            showToast('檔案格式錯誤', 'red');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      const executeReset = () => {
+        feedback('alert', 'alert');
+        setState(prev => ({
+          ...createInitialState(),
+          soundEnabled: prev.soundEnabled,
+          hapticsEnabled: prev.hapticsEnabled,
+          geminiApiKey: prev.geminiApiKey
+        }));
+        setConfirmReset(false);
+        showToast('已重設全部資料為 0', 'orange');
+        onClose();
+      };
+
+      return (
+        <div data-no-swipe="true" className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+          <div className="w-full max-w-md max-h-[86vh] overflow-y-auto no-scrollbar rounded-3xl bg-[#161618] border border-[#2A2A2E] p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <WireframeGlobeIcon className="w-5 h-5" />
+                <h3 className="text-sm font-bold text-white">設定</h3>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="關閉"
+                className="tactile-btn w-7 h-7 rounded-full bg-[#1E1E22] text-zinc-400 hover:text-white flex items-center justify-center text-xs"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Toggles */}
+            <div className="rounded-2xl bg-[#1E1E22] border border-[#2A2A2E] divide-y divide-[#2A2A2E]">
+              <div className="flex items-center justify-between px-3.5 py-3">
+                <span className="text-xs font-medium text-white">音效開關</span>
+                <IOSToggle label="音效開關" checked={Boolean(state.soundEnabled)} onChange={(v) => toggleSetting('soundEnabled', v)} />
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-3">
+                <span className="text-xs font-medium text-white">微震動反饋</span>
+                <IOSToggle label="微震動反饋" checked={Boolean(state.hapticsEnabled)} onChange={(v) => toggleSetting('hapticsEnabled', v)} />
+              </div>
+              <div className="flex items-center justify-between px-3.5 py-3">
+                <span className="text-xs font-medium text-white">隱私模式</span>
+                <IOSToggle label="隱私模式" checked={Boolean(state.privacyMode)} onChange={(v) => toggleSetting('privacyMode', v)} />
+              </div>
+            </div>
+
+            {/* Optional Local Gemini API Key */}
+            <div className="space-y-2 text-xs">
+              <label className="text-[11px] text-zinc-400 block">Gemini API Key（選填，留空則用本地分析）</label>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder="AIzaSy..."
+                  className="flex-1 bg-[#0A0A0B] border border-[#2A2A2E] focus:border-[#FF6B00] rounded-xl px-3 py-2 text-white focus:outline-none"
+                />
+                <button type="button" onClick={saveKey} className="tactile-btn px-4 py-2 rounded-xl bg-[#FF6B00] text-black font-bold">
+                  儲存
+                </button>
+              </div>
+            </div>
+
+            {/* Local JSON Backup */}
+            <div className="pt-3 border-t border-[#2A2A2E] space-y-2 text-xs">
+              <div className="text-[11px] text-zinc-400">本地備份</div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={exportJSON}
+                  className="tactile-btn py-2 rounded-xl bg-[#1E1E22] border border-[#2A2A2E] text-zinc-200 font-medium"
+                >
+                  匯出 JSON
+                </button>
+                <label className="tactile-btn py-2 rounded-xl bg-[#1E1E22] border border-[#2A2A2E] text-zinc-200 font-medium text-center cursor-pointer">
+                  匯入 JSON
+                  <input type="file" accept=".json" onChange={importJSON} className="hidden" />
+                </label>
+              </div>
+            </div>
+
+            {/* Reset All Data */}
+            {!confirmReset ? (
+              <button
+                type="button"
+                onClick={() => {
+                  feedback('tick', 'light');
+                  setConfirmReset(true);
+                }}
+                className="tactile-btn w-full py-2.5 rounded-xl bg-[#FF3B30]/15 border border-[#FF3B30]/40 text-[#FF3B30] text-xs font-semibold"
+              >
+                重設所有資料
+              </button>
+            ) : (
+              <div className="p-2.5 rounded-xl bg-[#FF3B30]/15 border border-[#FF3B30] flex items-center justify-between gap-2 text-xs">
+                <span className="text-red-200 font-semibold">確定全部歸零？</span>
+                <div className="flex gap-1.5">
+                  <button type="button" onClick={executeReset} className="tactile-btn px-3 py-1 rounded-lg bg-[#FF3B30] text-white font-bold">
+                    確定
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      feedback('tick', 'light');
+                      setConfirmReset(false);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#1E1E22] text-zinc-300"
+                  >
+                    取消
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
